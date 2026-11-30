@@ -1,3 +1,4 @@
+import { randomBytes, randomInt } from 'crypto';
 import * as CognitoIP from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoUser, isEmpty } from 'idea-toolbox';
 
@@ -284,6 +285,74 @@ export class Cognito {
     };
 
     await this.client.send(new CognitoIP.AdminSetUserPasswordCommand(params));
+  }
+
+  /**
+   * Prepare the local account of an email for "I forgot my password", from the public action that the sign-in pages of
+   * `@idea-ionic/auth` call before asking Cognito for the code (`preparePasswordResetPath`).
+   * An account never activated (`FORCE_CHANGE_PASSWORD`: the temporary password it was created with never replaced,
+   * even once expired) can't receive the code, and Cognito doesn't say so: with `PreventUserExistenceErrors` on, it
+   * pretends to send it. If such an account is enabled, has a verified email and isn't linked to an external provider,
+   * it gets a random permanent password that nobody knows: it becomes `CONFIRMED`, the code can leave, and its owner
+   * chooses their own password. Its temporary password stops working even if still valid: whoever knows the email can
+   * void it, the price of a public action. Any other account is left as it is.
+   * @return what was found and done: for the logs, and for the action's answer only where the app accepts to tell
+   * whether an email has an account (`NOT_FOUND`, `DISABLED`)
+   */
+  async preparePasswordReset(email: string, userPoolId: string): Promise<PasswordResetPreparation> {
+    if (isEmpty(email, 'email')) throw new Error('Invalid email');
+
+    let user: CognitoUserGeneric;
+    try {
+      user = await this.getUserByEmail(email, userPoolId);
+    } catch (error) {
+      if ((error as Error).message === 'User not found') return 'NOT_FOUND';
+      throw error;
+    }
+
+    if (user.disabled) return 'DISABLED';
+    if (user.status !== 'FORCE_CHANGE_PASSWORD') return 'READY';
+    // it signs in through its provider: a password of its own would let it in past the provider's rules
+    if (this.hasExternalIdentities(user.identities as string)) return 'EXTERNAL_PROVIDER';
+    // without a verified email the code can't leave anyway: the temporary password would be lost for nothing
+    if (user.email_verified !== 'true') return 'EMAIL_NOT_VERIFIED';
+
+    // by the account just read, not by the email: by now it could name another account
+    const command = new CognitoIP.AdminSetUserPasswordCommand({
+      UserPoolId: userPoolId,
+      Username: user.userId,
+      Password: this.generatePasswordNobodyKnows(),
+      Permanent: true
+    });
+    await this.client.send(command);
+    return 'PREPARED';
+  }
+  /**
+   * Whether an account is linked to identities of external providers (`identities`: Cognito's JSON list of them).
+   */
+  private hasExternalIdentities(identities: string): boolean {
+    if (!identities) return false;
+    try {
+      const list = JSON.parse(identities);
+      return !Array.isArray(list) || list.length > 0;
+    } catch (_) {
+      // unreadable: a code never sent is better than a password given to an account of an external provider
+      return true;
+    }
+  }
+  /**
+   * A password that nobody is meant to know nor type, valid under any password policy of a user pool: longer than the
+   * longest minimum length a policy can ask for (99 characters), with every class of characters a policy can require.
+   */
+  private generatePasswordNobodyKnows(): string {
+    const pick = (chars: string): string => chars[randomInt(chars.length)];
+    return (
+      randomBytes(72).toString('base64url') +
+      pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ') +
+      pick('abcdefghijklmnopqrstuvwxyz') +
+      pick('0123456789') +
+      pick('!@#$%^&*()-_=+')
+    );
   }
 
   /**
@@ -651,6 +720,18 @@ export interface CognitoUserGeneric {
    */
   [attribute: string]: string | number | boolean;
 }
+
+/**
+ * What `preparePasswordReset` found, and did, for an email:
+ * - `NOT_FOUND`: no local account signs in with it;
+ * - `DISABLED`: its account is disabled, and gets no code;
+ * - `PREPARED`: its account, never activated, got a password that nobody knows: the code can leave now;
+ * - `EXTERNAL_PROVIDER`: its account, never activated, is linked to an external provider, through which it signs in;
+ * - `EMAIL_NOT_VERIFIED`: its account, never activated, has no verified email: no code could leave;
+ * - `READY`: its account isn't one never activated: there was nothing to prepare.
+ */
+export type PasswordResetPreparation =
+  'NOT_FOUND' | 'DISABLED' | 'PREPARED' | 'EXTERNAL_PROVIDER' | 'EMAIL_NOT_VERIFIED' | 'READY';
 
 /**
  * Options when creating a new user.
