@@ -306,6 +306,15 @@ export abstract class ResourceController extends GenericController {
     return appStatusCache.inMaintenance;
   }
 
+  /**
+   * What the logs and the traces keep of a successful response: the result, or the length of an array. A route whose
+   * result carries what mustn't be logged (a secret, the output of a model) overrides it, as `getEventSummary` does for
+   * the request.
+   */
+  protected getResultSummary(result: any): any {
+    return Array.isArray(result) ? { array: result.length } : result;
+  }
+
   protected done(
     error?: Error | any,
     rawResult?: any,
@@ -318,7 +327,7 @@ export abstract class ResourceController extends GenericController {
       if ((error as UnhandledError).unhandled && this.requestId) result.requestId = this.requestId;
     }
 
-    const responseTrace = { result: Array.isArray(result) ? { array: result.length } : result };
+    const responseTrace = { result: error ? result : this.getResultSummary(result) };
     this.logger.debug('END-DETAIL', responseTrace);
     if (this.tracer) this.tracer.addResponseAsMetadata(responseTrace, 'END-DETAIL');
 
