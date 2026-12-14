@@ -15,3 +15,4 @@ export * from './src/attachments';
 export * from './src/ai';
 
 export * from './src/lambdaLogger';
+export * from './src/metrics';

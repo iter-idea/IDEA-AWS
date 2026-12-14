@@ -68,9 +68,15 @@ const MAX_IMAGE_PIXELS_PER_SIDE = 8000;
 const MAX_DOCUMENTS_PER_REQUEST = 5;
 const MAX_IMAGES_PER_REQUEST = 20;
 
-const DOCUMENT_FORMATS = ['pdf', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'html', 'txt', 'md'] as const;
-const IMAGE_FORMATS = ['png', 'jpeg', 'gif', 'webp'] as const;
-export type AIDocumentFormat = (typeof DOCUMENT_FORMATS)[number] | (typeof IMAGE_FORMATS)[number];
+/**
+ * The formats Converse accepts as a document.
+ */
+export const AI_DOCUMENT_FORMATS = ['pdf', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'html', 'txt', 'md'] as const;
+/**
+ * The formats Converse accepts as an image.
+ */
+export const AI_IMAGE_FORMATS = ['png', 'jpeg', 'gif', 'webp'] as const;
+export type AIDocumentFormat = (typeof AI_DOCUMENT_FORMATS)[number] | (typeof AI_IMAGE_FORMATS)[number];
 
 /**
  * The defaults of a page rendering: enough resolution to read a document's text, a size well within the images' limit.
@@ -247,7 +253,6 @@ export interface AIInvokeParams<T = any> {
    */
   validate?: (output: T) => string[];
   maxOutputTokens?: number;
-  temperature?: number;
   /**
    * The version of the prompt, for the trace and the jobs.
    */
@@ -453,8 +458,8 @@ export class AI {
     }
 
     const inferenceConfig: BedrockRuntime.InferenceConfiguration = {
-      maxTokens: params.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
-      ...(params.temperature !== undefined ? { temperature: params.temperature } : {})
+      // no sampling parameters: the catalog's 5.5 models refuse any value but their default
+      maxTokens: params.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS
     };
 
     const documents = prepared.map(d => ({
@@ -645,7 +650,7 @@ export class AI {
    */
   async loadDocument(doc: AIDocument | AIPreparedDocument): Promise<AIPreparedDocument> {
     if ('blocks' in doc) return doc;
-    if (!DOCUMENT_FORMATS.includes(doc.format as any) && !IMAGE_FORMATS.includes(doc.format as any))
+    if (!AI_DOCUMENT_FORMATS.includes(doc.format as any) && !AI_IMAGE_FORMATS.includes(doc.format as any))
       throw new AIError('DOCUMENT', `Unsupported format: ${doc.format}`);
 
     const name = this.sanitizeDocumentName(doc.name);
@@ -655,7 +660,7 @@ export class AI {
       const { Body } = await this.s3.getObject({ bucket: doc.s3.bucket, key: doc.s3.key });
       bytes = await Body.transformToByteArray();
     }
-    const isImage = IMAGE_FORMATS.includes(doc.format as any);
+    const isImage = AI_IMAGE_FORMATS.includes(doc.format as any);
 
     if (isImage) {
       if (bytes.length > MAX_IMAGE_BYTES) throw new AIError('DOCUMENT', 'An image is too large');
@@ -798,7 +803,7 @@ export class AI {
   }
 
   /**
-   * The cost of a call from the list prices, for the metrics and the month's budget: a model the list doesn't know
+   * The cost of a call from the list prices, for the metrics and the budgets: a model the list doesn't know
    * counts as its dearest.
    */
   estimateCost(model: string, usage: AIUsage): number {
@@ -1129,9 +1134,10 @@ export class AI {
 
   /**
    * Run the jobs an SQS event delivers, each through the function's `worker`, and settle them: `DONE` with the output;
-   * `SKIPPED` when the function is off, the month's budget is reached or the worker throws `AISkipError`; `FAILED` at
-   * once when the content is the problem, else on the last attempt, after which SQS moves the message to the
-   * dead-letter queue. With the Lambda's `context`, a worker running out of time is settled before the timeout cuts it.
+   * `SKIPPED` when the function is off, a budget is reached (the stage's month or the function's day) or the worker
+   * throws `AISkipError`; `FAILED` at once when the content is the problem, else on the last attempt, after which SQS
+   * moves the message to the dead-letter queue. With the Lambda's `context`, a worker running out of time is settled
+   * before the timeout cuts it.
    */
   async handleJobs(
     event: SQSEvent,
