@@ -308,8 +308,7 @@ export abstract class ResourceController extends GenericController {
 
   /**
    * What the logs and the traces keep of a successful response: the result, or the length of an array. A route whose
-   * result carries what mustn't be logged (a secret, the output of a model) overrides it, as `getEventSummary` does for
-   * the request.
+   * result carries what mustn't be logged (a secret) overrides it, as `getEventSummary` does for the request.
    */
   protected getResultSummary(result: any): any {
     return Array.isArray(result) ? { array: result.length } : result;
