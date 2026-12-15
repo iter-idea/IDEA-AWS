@@ -12,11 +12,11 @@
 <h1>Interface AIFunctionConfig</h1></div>
 <section class="tsd-panel tsd-comment">
 <div class="tsd-comment tsd-typography"><p>The configuration of an AI function, as the starter's <code>AIFunction</code> construct sets it in <code>AI_FUNCTIONS</code> (a JSON object
-by feature) on the function itself and on the API's functions, which queue its jobs and read them.</p>
+by feature) on the function itself and on the API's functions, which queue its requests and read them.</p>
 </div></section>
-<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">AIFunctionConfig</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#alias">alias</a><span class="tsd-signature-symbol">?:</span> <a href="../types/AIAlias.html" class="tsd-signature-type tsd-kind-type-alias">AIAlias</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#dailybudgetshare">dailyBudgetShare</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#feature">feature</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#jobttldays">jobTTLDays</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#killswitchparameter">killSwitchParameter</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#loglevel">logLevel</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;telemetry&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;trace&quot;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxattempts">maxAttempts</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#models">models</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Partial</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/AIAlias.html" class="tsd-signature-type tsd-kind-type-alias">AIAlias</a><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#queueurl">queueUrl</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
+<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">AIFunctionConfig</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#alias">alias</a><span class="tsd-signature-symbol">?:</span> <a href="../types/AIAlias.html" class="tsd-signature-type tsd-kind-type-alias">AIAlias</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#dailybudgetshare">dailyBudgetShare</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#feature">feature</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#killswitchparameter">killSwitchParameter</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#loglevel">logLevel</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;telemetry&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;trace&quot;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxattempts">maxAttempts</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#models">models</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Partial</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/AIAlias.html" class="tsd-signature-type tsd-kind-type-alias">AIAlias</a><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#queueurl">queueUrl</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#requestttldays">requestTTLDays</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L126">src/ai.ts:126</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L141">src/ai.ts:141</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -27,12 +27,12 @@ by feature) on the function itself and on the API's functions, which queue its j
 <div class="tsd-index-list"><a href="#alias" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>alias?</span></a>
 <a href="#dailybudgetshare" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>daily<wbr/>Budget<wbr/>Share?</span></a>
 <a href="#feature" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>feature</span></a>
-<a href="#jobttldays" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>job<wbr/>TTL<wbr/>Days?</span></a>
 <a href="#killswitchparameter" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>kill<wbr/>Switch<wbr/>Parameter?</span></a>
 <a href="#loglevel" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>log<wbr/>Level?</span></a>
 <a href="#maxattempts" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>max<wbr/>Attempts?</span></a>
 <a href="#models" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>models?</span></a>
 <a href="#queueurl" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>queue<wbr/>Url?</span></a>
+<a href="#requestttldays" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>request<wbr/>TTL<wbr/>Days?</span></a>
 </div></section></div></details></section></section>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
@@ -43,53 +43,46 @@ by feature) on the function itself and on the API's functions, which queue its j
 <div class="tsd-comment tsd-typography"><p>The alias a call uses when it names none (default: <code>balanced</code>).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L142">src/ai.ts:142</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L157">src/ai.ts:157</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="dailybudgetshare"><code class="tsd-tag">Optional</code><span>daily<wbr/>Budget<wbr/>Share</span><a href="#dailybudgetshare" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">dailyBudgetShare</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>The share of the stage's monthly budget the function may spend in a day, UTC (e.g. <code>0.1</code>): reached, its jobs are
-skipped until the next day, so that one function can't spend the stage's month alone. Without it (or at <code>1</code> and
+<div class="tsd-comment tsd-typography"><p>The share of the stage's monthly budget the function may spend in a day, UTC (e.g. <code>0.1</code>): reached, its requests
+are skipped until the next day, so that one function can't spend the stage's month alone. Without it (or at <code>1</code> and
 over), the month's budget alone.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L153">src/ai.ts:153</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L168">src/ai.ts:168</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="feature"><span>feature</span><a href="#feature" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">feature</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
-<div class="tsd-comment tsd-typography"><p>The function's name, e.g. <code>ddtReader</code>: the metrics' dimension, the jobs' partition, the kill switch's path.</p>
+<div class="tsd-comment tsd-typography"><p>The function's name, e.g. <code>aiCoverReader</code>: the metrics' dimension, the requests' partition, the kill switch's path.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L130">src/ai.ts:130</a></li></ul></aside></section>
-<section class="tsd-panel tsd-member">
-<h3 class="tsd-anchor-link" id="jobttldays"><code class="tsd-tag">Optional</code><span>job<wbr/>TTL<wbr/>Days</span><a href="#jobttldays" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-signature"><span class="tsd-kind-property">jobTTLDays</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>How long a job's record lives, in days (default: 30).</p>
-</div><aside class="tsd-sources">
-<ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L162">src/ai.ts:162</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L145">src/ai.ts:145</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="killswitchparameter"><code class="tsd-tag">Optional</code><span>kill<wbr/>Switch<wbr/>Parameter</span><a href="#killswitchparameter" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">killSwitchParameter</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
-<div class="tsd-comment tsd-typography"><p>The SSM parameter of the kill switch: <code>true</code> to run, anything else to skip every job.</p>
+<div class="tsd-comment tsd-typography"><p>The SSM parameter of the kill switch: <code>true</code> to run, anything else to skip every request.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L138">src/ai.ts:138</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L153">src/ai.ts:153</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="loglevel"><code class="tsd-tag">Optional</code><span>log<wbr/>Level</span><a href="#loglevel" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">logLevel</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;telemetry&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;trace&quot;</span></div>
-<div class="tsd-comment tsd-typography"><p><code>telemetry</code> (default): the jobs keep status, output, usage and model; <code>trace</code>: the prompt's text and the documents
-by reference too and, of a job that failed on its answer, the answer and what it was refused for.</p>
+<div class="tsd-comment tsd-typography"><p><code>telemetry</code> (default): the requests keep status, output, usage and model; <code>trace</code>: the prompt's text and the
+documents by reference too and, of a request that failed on its answer, the answer and what it was refused for.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L158">src/ai.ts:158</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L173">src/ai.ts:173</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxattempts"><code class="tsd-tag">Optional</code><span>max<wbr/>Attempts</span><a href="#maxattempts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxAttempts</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>How many times the queue delivers a job before it goes to the dead-letter queue (default: 2): on the last one, a
-failure settles the job as <code>FAILED</code>.</p>
+<div class="tsd-comment tsd-typography"><p>How many times the queue delivers a request before it goes to the dead-letter queue (default: 2): on the last one,
+a failure settles the request as <code>FAILED</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L167">src/ai.ts:167</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L182">src/ai.ts:182</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="models"><code class="tsd-tag">Optional</code><span>models</span><a href="#models" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">models</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Partial</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/AIAlias.html" class="tsd-signature-type tsd-kind-type-alias">AIAlias</a><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span></div>
@@ -97,14 +90,21 @@ failure settles the job as <code>FAILED</code>.</p>
 the function's own over them. An alias without a model is a configuration error.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L147">src/ai.ts:147</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L162">src/ai.ts:162</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="queueurl"><code class="tsd-tag">Optional</code><span>queue<wbr/>Url</span><a href="#queueurl" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">queueUrl</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
-<div class="tsd-comment tsd-typography"><p>The URL of the queue the function's jobs are sent to.</p>
+<div class="tsd-comment tsd-typography"><p>The URL of the queue the function's requests are sent to.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/ef1a4a4d80988371ea007a6d94338b8f397cee5a/src/ai.ts#L134">src/ai.ts:134</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L149">src/ai.ts:149</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="requestttldays"><code class="tsd-tag">Optional</code><span>request<wbr/>TTL<wbr/>Days</span><a href="#requestttldays" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">requestTTLDays</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
+<div class="tsd-comment tsd-typography"><p>How long a request's record lives, in days (default: 30).</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/iter-idea/IDEA-AWS/blob/08e490f072436c9c5d1815572dfb3355396f41f8/src/ai.ts#L177">src/ai.ts:177</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -121,7 +121,7 @@ the function's own over them. An alias without a model is a configuration error.
 <h3>On This Page</h3></summary>
 <div class="tsd-accordion-details">
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#alias"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>alias</span></a><a href="#dailybudgetshare"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>daily<wbr/>Budget<wbr/>Share</span></a><a href="#feature"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>feature</span></a><a href="#jobttldays"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>job<wbr/>TTL<wbr/>Days</span></a><a href="#killswitchparameter"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>kill<wbr/>Switch<wbr/>Parameter</span></a><a href="#loglevel"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>log<wbr/>Level</span></a><a href="#maxattempts"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>max<wbr/>Attempts</span></a><a href="#models"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>models</span></a><a href="#queueurl"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>queue<wbr/>Url</span></a></div></details></div></details></div>
+<div><a href="#alias"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>alias</span></a><a href="#dailybudgetshare"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>daily<wbr/>Budget<wbr/>Share</span></a><a href="#feature"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>feature</span></a><a href="#killswitchparameter"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>kill<wbr/>Switch<wbr/>Parameter</span></a><a href="#loglevel"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>log<wbr/>Level</span></a><a href="#maxattempts"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>max<wbr/>Attempts</span></a><a href="#models"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>models</span></a><a href="#queueurl"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>queue<wbr/>Url</span></a><a href="#requestttldays"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>request<wbr/>TTL<wbr/>Days</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../modules.html">idea-aws</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
