@@ -1,8 +1,4 @@
-import { execFile } from 'node:child_process';
-import { access, constants, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { promisify } from 'node:util';
+import { Worker } from 'node:worker_threads';
 import * as BedrockRuntime from '@aws-sdk/client-bedrock-runtime';
 import * as AWSSQS from '@aws-sdk/client-sqs';
 import { Metrics, MetricUnit } from '@aws-lambda-powertools/metrics';
@@ -24,7 +20,6 @@ import { S3 } from './s3';
 import { SystemsManager } from './ssm';
 import { LambdaLogger } from './lambdaLogger';
 
-const execFileAsync = promisify(execFile);
 
 /**
  * The aliases a project's code names a model by. The project's catalog maps each to a model (the function's `models`),
@@ -100,6 +95,44 @@ const DEFAULT_PAGES_MAX = 10;
 const DEFAULT_PAGES_DPI = 150;
 const DEFAULT_PAGES_JPEG_QUALITY = 75;
 const DEFAULT_PAGES_TIMEOUT_MS = 60 * 1000;
+
+/**
+ * The modules that render a PDF's pages, required by name where it happens: a bundler leaves them out of every
+ * function, which would otherwise carry 192 KB of them; the function that renders has them installed beside it.
+ */
+const PAGES_MODULES = { pdfium: '@hyzyla/pdfium', jpeg: 'jpeg-js' };
+
+/**
+ * Draws the first pages of a PDF to JPEG images, in a worker: its code is this function's text, so it reaches nothing
+ * around it, and requires the modules by the names it is given.
+ */
+function drawPDFPages(): void {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const { parentPort, workerData } = require('node:worker_threads');
+  const load = require;
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  const draw = async (): Promise<object> => {
+    const { pdf, pages, scale, quality, maxSide, modules } = workerData;
+    const { PDFiumLibrary } = load(modules.pdfium);
+    const jpeg = load(modules.jpeg);
+    const wasmBinary = load('node:fs').readFileSync(load.resolve(`${modules.pdfium}/pdfium.wasm`));
+    const library = await PDFiumLibrary.init({ wasmBinary });
+    const document = await library.loadDocument(pdf);
+    const drawn: Uint8Array[] = [];
+    for (let i = 0; i < Math.min(pages, document.getPageCount()); i++) {
+      const page = document.getPage(i);
+      const { originalWidth, originalHeight } = page.getOriginalSize();
+      if (Math.max(originalWidth, originalHeight) * scale > maxSide) return { tooLarge: true };
+      const bitmap = await page.render({ render: 'bitmap', colorSpace: 'RGBA', transparent: false, scale });
+      drawn.push(jpeg.encode({ data: bitmap.data, width: bitmap.width, height: bitmap.height }, quality).data);
+    }
+    return { pages: drawn };
+  };
+  draw().then(
+    result => parentPort.postMessage(result),
+    error => parentPort.postMessage({ error: String(error?.message ?? error) })
+  );
+}
 
 const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
 const DEFAULT_REQUEST_TTL_DAYS = 30;
@@ -214,8 +247,8 @@ export interface AIDocument {
    */
   ref?: string;
   /**
-   * For a PDF: render its pages to images (Ghostscript, `/opt/bin/gs`, the starter's layer) instead of sending the
-   * file. The default renders only a file larger than Converse accepts; `always` renders every PDF, which is the only
+   * For a PDF: render its pages to images (PDFium compiled to WebAssembly, installed beside the function that renders:
+   * the starter's `renderPDFPages`) instead of sending the file. The default renders only a file larger than Converse accepts; `always` renders every PDF, which is the only
    * way to know how many pages it has: a function with a limit of pages asks for it, with the limit as `max`. `max`
    * pages (default 10) at `dpi` (default 150), JPEG at `quality` (75), within `timeoutMs` (a minute).
    */
@@ -736,7 +769,7 @@ export class AI {
     if (render) {
       // a function asked to render and unable to is misconfigured; one that meets a file too large isn't
       if (!(await this.canRenderPages())) {
-        if (doc.pages?.always) throw new AIError('CONFIG', 'Ghostscript is not available to render the pages');
+        if (doc.pages?.always) throw new AIError('CONFIG', 'PDFium is not available to render the pages');
         throw new AISkipError(AISkipReason.TOO_LARGE);
       }
       const { pages, hasMorePages } = await this.renderPDFPages(bytes, doc.pages);
@@ -818,69 +851,64 @@ export class AI {
   }
 
   /**
-   * Whether the function can render the pages of a PDF: Ghostscript is where the starter's layer puts it (or
-   * `GS_PATH`).
+   * Whether the function can render the pages of a PDF: PDFium and the JPEG encoder are installed beside it (the
+   * starter's `renderPDFPages`), since no bundle carries them.
    */
   protected async canRenderPages(): Promise<boolean> {
     try {
-      await access(this.ghostscriptPath(), constants.X_OK);
+      for (const name of [`${PAGES_MODULES.pdfium}/pdfium.wasm`, PAGES_MODULES.jpeg]) require.resolve(name);
       return true;
     } catch {
       return false;
     }
   }
-  protected ghostscriptPath(): string {
-    return process.env.GS_PATH ?? '/opt/bin/gs';
-  }
 
   /**
-   * Render the first pages of a PDF to JPEG images with Ghostscript, under `-dSAFER` as for any file a user uploaded
-   * and within a time limit. One page more than `max` is tried, to tell whether the document has more.
+   * Render the first pages of a PDF to JPEG images. PDFium, compiled to WebAssembly, reads the file a user uploaded
+   * with no file, network or process within its reach, in a worker stopped at the time limit. One page more than `max`
+   * is tried, to tell whether the document has more.
    */
   protected async renderPDFPages(
     pdf: Uint8Array,
     options: { max?: number; dpi?: number; quality?: number; timeoutMs?: number } = {}
   ): Promise<{ pages: Uint8Array[]; hasMorePages: boolean }> {
     const max = options.max ?? DEFAULT_PAGES_MAX;
-    const dpi = options.dpi ?? DEFAULT_PAGES_DPI;
-    const quality = options.quality ?? DEFAULT_PAGES_JPEG_QUALITY;
-    const dir = await mkdtemp(join(tmpdir(), 'ai-pages-'));
+    const input = {
+      pdf,
+      pages: max + 1,
+      scale: (options.dpi ?? DEFAULT_PAGES_DPI) / 72,
+      quality: options.quality ?? DEFAULT_PAGES_JPEG_QUALITY,
+      maxSide: MAX_IMAGE_PIXELS_PER_SIDE,
+      modules: PAGES_MODULES
+    };
+    let result: { pages?: Uint8Array[]; tooLarge?: boolean; error?: string };
     try {
-      const input = join(dir, 'input.pdf');
-      await writeFile(input, pdf);
-      await execFileAsync(
-        this.ghostscriptPath(),
-        [
-          '-dSAFER',
-          '-dBATCH',
-          '-dNOPAUSE',
-          '-dQUIET',
-          '-sDEVICE=jpeg',
-          `-dJPEGQ=${quality}`,
-          `-r${dpi}`,
-          '-dFirstPage=1',
-          `-dLastPage=${max + 1}`,
-          `-sOutputFile=${join(dir, 'page-%04d.jpg')}`,
-          input
-        ],
+      result = await new Promise((resolve, reject): void => {
+        const worker = new Worker(`(${drawPDFPages.toString()})()`, { eval: true, workerData: input });
         // a page that never ends (or a page as large as a wall) must not outlive the request
-        { timeout: options.timeoutMs ?? DEFAULT_PAGES_TIMEOUT_MS, killSignal: 'SIGKILL' }
-      );
-      const files = (await readdir(dir)).filter(f => f.startsWith('page-')).sort();
-      const pages = await Promise.all(files.slice(0, max).map(f => readFile(join(dir, f))));
-      pages.forEach(page => {
-        const size = jpegSize(page);
-        const tooLarge =
-          page.length > MAX_IMAGE_BYTES || (size && Math.max(size.width, size.height) > MAX_IMAGE_PIXELS_PER_SIDE);
-        if (tooLarge) throw new AIError('DOCUMENT', 'A page is too large even rendered');
+        const timer = setTimeout((): void => {
+          void worker.terminate();
+          reject(new Error('The pages were not rendered in time'));
+        }, options.timeoutMs ?? DEFAULT_PAGES_TIMEOUT_MS);
+        worker.once('message', (message): void => {
+          clearTimeout(timer);
+          void worker.terminate();
+          resolve(message);
+        });
+        worker.once('error', (error): void => {
+          clearTimeout(timer);
+          reject(error);
+        });
       });
-      return { pages: pages.map(p => new Uint8Array(p)), hasMorePages: files.length > max };
     } catch (error: any) {
-      if (error instanceof AIError) throw error;
       throw new AIError('DOCUMENT', 'The PDF could not be rendered', { cause: error });
-    } finally {
-      await rm(dir, { recursive: true, force: true });
     }
+    if (result.tooLarge) throw new AIError('DOCUMENT', 'A page is too large even rendered');
+    if (result.error) throw new AIError('DOCUMENT', 'The PDF could not be rendered', { cause: new Error(result.error) });
+    const pages = result.pages.slice(0, max).map(page => new Uint8Array(page));
+    if (pages.some(page => page.length > MAX_IMAGE_BYTES))
+      throw new AIError('DOCUMENT', 'A page is too large even rendered');
+    return { pages, hasMorePages: result.pages.length > max };
   }
 
   protected checkDocumentsLimits(documents: AIPreparedDocument[]): void {
