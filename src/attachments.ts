@@ -1,7 +1,7 @@
 import { SignedURL } from 'idea-toolbox';
 
 import { DynamoDB } from './dynamoDB';
-import { S3, SignedURLOptions } from './s3';
+import { AcceptedFiles, checkFileToUpload, FileToUpload, S3, SignedURLOptions } from './s3';
 import { HandledError } from './genericController';
 
 /**
@@ -31,11 +31,14 @@ export class Attachments {
 
   /**
    * Get a `SignedURL` to upload an attachment.
+   * With `file`, the URL accepts only a file of that type and size (see `SignedURLPutOptions`).
    */
-  async put(options: AttachmentsOptions = {}): Promise<SignedURL> {
+  async put(options: AttachmentsPutOptions = {}): Promise<SignedURL> {
+    // checked before an ID is spent on a file that would be refused
+    const file = options.file || options.accept ? checkFileToUpload(options.file, options.accept) : undefined;
     const attachmentId = await this.ddb.IUNID(options.prefix || this.prefix);
     const key = this.folder ? `${this.folder}/${attachmentId}` : attachmentId;
-    const signedURL = await this.s3.signedURLPut(this.bucket, key);
+    const signedURL = await this.s3.signedURLPut(this.bucket, key, { file });
     signedURL.id = attachmentId;
     return signedURL;
   }
@@ -71,4 +74,19 @@ export interface AttachmentsOptions extends SignedURLOptions {
    * The attachment ID prefix, if different from the internal attribute `prefix`.
    */
   prefix?: string;
+}
+
+/**
+ * Options when preparing for the upload of an attachment.
+ */
+export interface AttachmentsPutOptions extends AttachmentsOptions {
+  /**
+   * The file to upload, as the client declares it: the URL accepts only a file of that type and size (see
+   * `SignedURLPutOptions`).
+   */
+  file?: FileToUpload;
+  /**
+   * The files accepted (see `SignedURLPutOptions`): a `file` outside them is refused before an ID is spent on it.
+   */
+  accept?: AcceptedFiles;
 }

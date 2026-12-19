@@ -5,6 +5,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { SignedURL } from 'idea-toolbox';
 
 import { LambdaLogger } from './lambdaLogger';
+import { HandledError } from './genericController';
 
 /**
  * A wrapper for AWS Simple Storage Service.
@@ -62,14 +63,27 @@ export class S3 {
 
   /**
    * Get a signed URL to put a file on a S3 bucket.
+   * With `file`, the URL accepts only a file of that type and size (see `SignedURLPutOptions`).
    */
   async signedURLPut(bucket: string, key: string, options: SignedURLPutOptions = {}): Promise<SignedURL> {
     const putParams: AWSS3.PutObjectCommandInput = { Bucket: bucket, Key: key };
     if (options.filename) putParams.ContentDisposition = `attachment; filename ="${cleanFilename(options.filename)}"`;
     if (options.metadata) putParams.Metadata = options.metadata;
-    const expiresIn = options.secToExp ?? this.DEFAULT_UPLOAD_BUCKET_SEC_TO_EXP;
+    const presigning: Parameters<typeof getSignedUrl>[2] = {
+      expiresIn: options.secToExp ?? this.DEFAULT_UPLOAD_BUCKET_SEC_TO_EXP
+    };
+    if (options.file || options.accept) {
+      const file = checkFileToUpload(options.file, options.accept);
+      putParams.ContentLength = file.size;
+      // empty when the browser doesn't know the type: only the size is bound then
+      if (file.type) {
+        putParams.ContentType = file.type;
+        // the presigner leaves the content type out of the signature unless it's named here; the length is always in it
+        presigning.signableHeaders = new Set(['content-type']);
+      }
+    }
 
-    const url = await getSignedUrl(this.client, new AWSS3.PutObjectCommand(putParams), { expiresIn });
+    const url = await getSignedUrl(this.client, new AWSS3.PutObjectCommand(putParams), presigning);
     return new SignedURL({ url });
   }
 
@@ -319,6 +333,61 @@ export interface SignedURLPutOptions extends SignedURLOptions {
    * - the values are readable in the URL: no sensitive data.
    */
   metadata?: Record<string, string>;
+  /**
+   * The file to upload, as the client declares it before the upload (e.g. a browser's `File.type` and `File.size`).
+   * The URL then accepts only a file of that type and size, and S3 refuses any other upload with a 403
+   * (`SignatureDoesNotMatch`), storing nothing. The values come from the client, so check them with `accept`. Without
+   * it, `file` fixes the type and the size of the upload but limits neither.
+   * - the client sends the type, exactly as declared, as the `Content-Type` header, and the size as the length of the
+   *   body, which a browser's `fetch` sets by itself;
+   * - S3 compares the header, not the content: a file declared with another type is stored, and served, with the
+   *   declared one. To check the content too, read the first bytes of the file once uploaded (`getObject`'s `range`);
+   * - the other headers of the upload aren't bound: whoever holds the URL can still set, for instance, a
+   *   `Content-Encoding` (a gzip within the limit is decompressed when read, e.g. by `getObjectAsText`);
+   * - a type the browser doesn't know comes empty: the URL then binds the size alone, and `accept.types` refuses it
+   *   ("File type not accepted");
+   * - a declaration whose type isn't a string, or whose size isn't a whole number of bytes, is refused with the
+   *   `HandledError` "Invalid file".
+   */
+  file?: FileToUpload;
+  /**
+   * The files the URL may be signed for. A `file` of a type not listed, or bigger, is refused before signing, with the
+   * `HandledError` "File type not accepted" or "File is too big" (the error `@idea-ionic/common` already raises for a
+   * file over the app's `maxFileUploadSizeMB`). With `accept`, a request without `file` is refused ("Invalid file").
+   */
+  accept?: AcceptedFiles;
+}
+
+/**
+ * A file to upload, as the client declares it.
+ */
+export interface FileToUpload {
+  /**
+   * The MIME type, e.g. `image/png`, which the file is stored and served with; empty when the browser doesn't know it.
+   */
+  type: string;
+  /**
+   * The size, in bytes.
+   */
+  size: number;
+}
+
+/**
+ * The files accepted for an upload.
+ */
+export interface AcceptedFiles {
+  /**
+   * The MIME types accepted, compared as written, e.g. `['image/jpeg', 'image/png', 'application/pdf']` (a browser
+   * reports them in lowercase); default: any. There are no wildcards, since `image/*` would also let in
+   * `image/svg+xml`, which can carry a script.
+   */
+  types?: string[];
+  /**
+   * The maximum size, in bytes, e.g. `10 * 1024 ** 2` for 10 MB as the app's `maxFileUploadSizeMB` counts them;
+   * default: any, up to the 5 GB that S3 takes in a single upload. `@idea-ionic/common` shows the refusal with the
+   * app's own limit, so keep the two equal.
+   */
+  maxSize?: number;
 }
 
 /**
@@ -486,3 +555,19 @@ export interface ObjectVersions {
  * Clean a filename to be compatible with most OS.
  */
 export const cleanFilename = (filename: string): string => filename.replace(/[^a-z0-9-.\s]/gi, '_');
+
+/**
+ * Check a file that a client declares it will upload against the files accepted, before a URL is signed for it.
+ * It returns the declared type and size, or throws a `HandledError`: "Invalid file", "File type not accepted" or
+ * "File is too big".
+ */
+export const checkFileToUpload = (file: FileToUpload, accept?: AcceptedFiles): FileToUpload => {
+  if (typeof file?.type !== 'string' || !Number.isSafeInteger(file.size) || file.size < 0)
+    throw new HandledError('Invalid file');
+  const { types, maxSize } = accept ?? {};
+  // a limit of the wrong kind (a NaN read from a missing variable, the types in a string) refuses every file, not none
+  if (types !== undefined && !(Array.isArray(types) && types.includes(file.type)))
+    throw new HandledError('File type not accepted');
+  if (maxSize !== undefined && !(file.size <= maxSize)) throw new HandledError('File is too big');
+  return { type: file.type, size: file.size };
+};
